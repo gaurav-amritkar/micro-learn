@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microservices · A Visual Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a28;
+    --border: #2a2a3e;
+    --accent: #6c63ff;
+    --accent2: #ff6b6b;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --text: #e8e8f0;
+    --muted: #6b6b8a;
+    --highlight: #b8b4ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.2rem 2.5rem;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-weight: 800;
+    font-size: 1.1rem;
+    letter-spacing: -0.02em;
+    color: var(--highlight);
+  }
+  .logo span { color: var(--accent2); }
+
+  .nav-pills {
+    display: flex;
+    gap: 0.3rem;
+    list-style: none;
+  }
+  .nav-pills button {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 0.4rem 0.9rem;
+    border-radius: 20px;
+    transition: all 0.25s;
+  }
+  .nav-pills button:hover,
+  .nav-pills button.active {
+    background: var(--surface2);
+    color: var(--text);
+  }
+  .nav-pills button.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* SECTIONS */
+  section { display: none; }
+  section.active { display: block; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8rem 2rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(108,99,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(108,99,255,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(100px);
+    pointer-events: none;
+  }
+  .glow-1 { width: 500px; height: 500px; background: rgba(108,99,255,0.15); top: -100px; left: -100px; }
+  .glow-2 { width: 400px; height: 400px; background: rgba(255,107,107,0.1); bottom: 0; right: -80px; }
+
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s ease forwards;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.4s ease forwards;
+  }
+  h1 em { color: var(--accent); font-style: normal; }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 540px;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.6s ease forwards;
+  }
+
+  .hero-cta {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    justify-content: center;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.8s ease forwards;
+  }
+
+  .btn {
+    padding: 0.9rem 2rem;
+    border-radius: 6px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #5550e0; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(108,99,255,0.4); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ANALOGY SECTION */
+  .analogy-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+  @media (max-width: 640px) { .analogy-grid { grid-template-columns: 1fr; } }
+
+  .analogy-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .analogy-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: 0 15px 40px rgba(108,99,255,0.2);
+  }
+  .analogy-card .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    margin-bottom: 1rem;
+    display: inline-block;
+  }
+  .tag-mono { background: rgba(255,107,107,0.15); color: var(--accent2); }
+  .tag-micro { background: rgba(108,99,255,0.15); color: var(--highlight); }
+  .analogy-card h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.6rem; }
+  .analogy-card p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  /* DIAGRAMS */
+  .diagram-container {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    margin: 2rem 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* SVG Animations */
+  .flow-arrow {
+    stroke-dasharray: 8;
+    animation: dash 1.5s linear infinite;
+  }
+  @keyframes dash {
+    to { stroke-dashoffset: -16; }
+  }
+
+  /* PATTERNS */
+  .patterns-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    margin: 2rem 0;
+  }
+
+  .pattern-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .pattern-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .pattern-card:hover { transform: translateY(-4px); }
+  .pattern-card:hover::before { opacity: 1; }
+
+  .p-api-gw::before { background: linear-gradient(135deg, rgba(108,99,255,0.08), transparent); }
+  .p-event::before { background: linear-gradient(135deg, rgba(67,233,123,0.08), transparent); }
+  .p-saga::before { background: linear-gradient(135deg, rgba(255,107,107,0.08), transparent); }
+  .p-circuit::before { background: linear-gradient(135deg, rgba(247,151,30,0.08), transparent); }
+  .p-cqrs::before { background: linear-gradient(135deg, rgba(184,180,255,0.08), transparent); }
+  .p-sidecar::before { background: linear-gradient(135deg, rgba(255,107,107,0.08), transparent); }
+
+  .pattern-card:hover { box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+  .p-api-gw:hover { border-color: var(--accent); }
+  .p-event:hover { border-color: var(--accent3); }
+  .p-saga:hover { border-color: var(--accent2); }
+  .p-circuit:hover { border-color: var(--accent4); }
+  .p-cqrs:hover { border-color: var(--highlight); }
+  .p-sidecar:hover { border-color: var(--accent2); }
+
+  .pattern-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+  .pattern-card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .pattern-card p {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+  }
+  .pattern-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    max-width: 820px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 2.5rem;
+    position: relative;
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: scale(0.95) translateY(20px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .modal-close {
+    position: absolute;
+    top: 1.5rem; right: 1.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: var(--accent2); border-color: var(--accent2); }
+
+  .modal h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .modal .subtitle {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 2rem;
+  }
+
+  .modal-diagram {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+  }
+
+  .real-world {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent3);
+    border-radius: 0 8px 8px 0;
+    padding: 1rem 1.5rem;
+    margin: 1.5rem 0;
+  }
+  .real-world strong {
+    display: block;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent3);
+    margin-bottom: 0.4rem;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .real-world p { font-size: 0.9rem; color: var(--muted); line-height: 1.6; }
+
+  .pros-cons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  @media (max-width: 500px) { .pros-cons { grid-template-columns: 1fr; } }
+
+  .pros, .cons {
+    background: var(--bg);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+  }
+  .pros h4 { color: var(--accent3); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.8rem; font-family: 'JetBrains Mono', monospace; }
+  .cons h4 { color: var(--accent2); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.8rem; font-family: 'JetBrains Mono', monospace; }
+  .pros li, .cons li {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+    margin-left: 1rem;
+    line-height: 1.5;
+  }
+
+  /* QUIZ */
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 2rem;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .quiz-progress {
+    display: flex;
+    gap: 0.4rem;
+    margin-bottom: 2rem;
+  }
+  .quiz-dot {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .quiz-dot.done { background: var(--accent); }
+  .quiz-dot.current { background: var(--accent2); }
+
+  .quiz-question {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .quiz-option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-option:hover { border-color: var(--accent); color: var(--highlight); }
+  .quiz-option.correct { background: rgba(67,233,123,0.15); border-color: var(--accent3); color: var(--accent3); }
+  .quiz-option.wrong { background: rgba(255,107,107,0.15); border-color: var(--accent2); color: var(--accent2); }
+
+  .quiz-feedback {
+    padding: 1rem 1.2rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    margin-bottom: 1.2rem;
+    display: none;
+    line-height: 1.6;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(67,233,123,0.1); border: 1px solid rgba(67,233,123,0.3); color: #a0f0c0; }
+  .quiz-feedback.wrong { background: rgba(255,107,107,0.1); border: 1px solid rgba(255,107,107,0.3); color: #ffb0b0; }
+
+  /* COMMON */
+  .page-header {
+    padding: 8rem 2.5rem 3rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .page-header .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .page-header h2 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    margin-bottom: 1rem;
+  }
+  .page-header p {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 540px;
+    line-height: 1.7;
+  }
+
+  .content-wrap {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0 2.5rem 4rem;
+  }
+
+  /* MONOLITH vs MICRO diagram */
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin: 2rem 0;
+  }
+  @media (max-width: 600px) {
+    .compare-row { grid-template-columns: 1fr; }
+  }
+
+  .box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  .box.highlight-mono { border-color: var(--accent2); }
+  .box.highlight-micro { border-color: var(--accent3); }
+
+  .vs-text {
+    font-weight: 800;
+    color: var(--muted);
+    font-size: 1rem;
+    text-align: center;
+    padding: 0 0.5rem;
+  }
+
+  /* SVG service boxes */
+  .svc {
+    rx: 6;
+    ry: 6;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .score-display {
+    text-align: center;
+    padding: 2rem;
+  }
+  .score-display .big-score {
+    font-size: 5rem;
+    font-weight: 800;
+    letter-spacing: -0.05em;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .score-display p { color: var(--muted); font-size: 1rem; }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">micro<span>·</span>learn</div>
+  <ul class="nav-pills" id="navPills">
+    <li><button class="active" onclick="showSection('hero', this)">Intro</button></li>
+    <li><button onclick="showSection('compare', this)">Monolith vs Micro</button></li>
+    <li><button onclick="showSection('patterns', this)">Patterns</button></li>
+    <li><button onclick="showSection('quiz', this)">Quiz</button></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="active">
+  <div class="grid-bg"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <div class="hero-label">// Visual learning guide</div>
+  <h1>Micro<em>services</em><br>made simple.</h1>
+  <p class="hero-sub">Learn distributed system design patterns through real-world analogies, interactive diagrams, and bite-sized lessons — no PhD required.</p>
+  <div class="hero-cta">
+    <button class="btn btn-primary" onclick="showSection('compare', document.querySelectorAll('.nav-pills button')[1])">Start Learning →</button>
+    <button class="btn btn-ghost" onclick="showSection('quiz', document.querySelectorAll('.nav-pills button')[3])">Take the Quiz</button>
+  </div>
+
+  <div style="margin-top: 5rem; display: flex; gap: 3rem; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1;">
+    <div style="text-align: center;">
+      <div style="font-size: 2.5rem; font-weight: 800; color: var(--accent);">6</div>
+      <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;">Design Patterns</div>
+    </div>
+    <div style="text-align: center;">
+      <div style="font-size: 2.5rem; font-weight: 800; color: var(--accent3);">∞</div>
+      <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;">Real Examples</div>
+    </div>
+    <div style="text-align: center;">
+      <div style="font-size: 2.5rem; font-weight: 800; color: var(--accent4);">8</div>
+      <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.2rem;">Quiz Questions</div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="compare">
+  <div class="page-header">
+    <div class="label">// Chapter 01</div>
+    <h2>The Big Picture</h2>
+    <p>Before microservices, everything was a monolith. Let's understand why that changed — using a food analogy you'll never forget.</p>
+  </div>
+
+  <div class="content-wrap">
+    <!-- Restaurant Analogy -->
+    <div class="diagram-container">
+      <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--highlight);">🍕 The Restaurant Analogy</h3>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem;">Imagine running a restaurant. How you organize the kitchen tells the whole story.</p>
+
+      <div class="analogy-grid">
+        <div class="analogy-card">
+          <div class="tag tag-mono">MONOLITH</div>
+          <h3>🧑‍🍳 One Chef Does Everything</h3>
+          <p>One super-chef takes your order, cooks all dishes, prepares drinks, handles billing, and cleans the table. If they get sick — the whole restaurant shuts down. They can't scale when it gets busy.</p>
+        </div>
+        <div class="analogy-card">
+          <div class="tag tag-micro">MICROSERVICES</div>
+          <h3>👨‍🍳👩‍🍳 Specialized Teams</h3>
+          <p>Separate teams: a pizza chef, a dessert chef, a bartender, a cashier. Each does one thing perfectly. Busy dessert night? Add more dessert staff. Pizza chef sick? Other stations still run fine.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visual Architecture Diagram -->
+    <div class="diagram-container">
+      <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; color: var(--highlight);">📐 Architecture Diagram</h3>
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; align-items: start;">
+        <!-- Monolith -->
+        <div>
+          <p style="font-size: 0.75rem; font-family: 'JetBrains Mono', monospace; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem;">Monolith</p>
+          <svg viewBox="0 0 200 240" style="width:100%; max-width:200px; display: block; margin: 0 auto;">
+            <rect x="20" y="20" width="160" height="200" rx="8" fill="rgba(255,107,107,0.1)" stroke="#ff6b6b" stroke-width="1.5"/>
+            <text x="100" y="45" text-anchor="middle" fill="#ff6b6b" font-size="9" font-family="JetBrains Mono, monospace">SINGLE DEPLOYMENT</text>
+            <rect x="35" y="55" width="130" height="22" rx="4" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1" stroke-dasharray="3"/>
+            <text x="100" y="70" text-anchor="middle" fill="#e8e8f0" font-size="8" font-family="Syne, sans-serif">User Interface</text>
+            <rect x="35" y="85" width="130" height="22" rx="4" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1" stroke-dasharray="3"/>
+            <text x="100" y="100" text-anchor="middle" fill="#e8e8f0" font-size="8">Business Logic</text>
+            <rect x="35" y="115" width="130" height="22" rx="4" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1" stroke-dasharray="3"/>
+            <text x="100" y="130" text-anchor="middle" fill="#e8e8f0" font-size="8">Auth Module</text>
+            <rect x="35" y="145" width="130" height="22" rx="4" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1" stroke-dasharray="3"/>
+            <text x="100" y="160" text-anchor="middle" fill="#e8e8f0" font-size="8">Payment Module</text>
+            <rect x="35" y="175" width="130" height="30" rx="4" fill="rgba(255,107,107,0.25)" stroke="#ff6b6b" stroke-width="1.5"/>
+            <text x="100" y="194" text-anchor="middle" fill="#ff6b6b" font-size="8">Shared Database</text>
+          </svg>
+          <p style="font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 0.8rem; line-height: 1.5;">Bug in payments? <br>Whole app goes down.</p>
+        </div>
+
+        <!-- Microservices -->
+        <div>
+          <p style="font-size: 0.75rem; font-family: 'JetBrains Mono', monospace; color: var(--accent3); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 1rem;">Microservices</p>
+          <svg viewBox="0 0 200 240" style="width:100%; max-width:200px; display: block; margin: 0 auto;">
+            <!-- API Gateway -->
+            <rect x="55" y="10" width="90" height="24" rx="5" fill="rgba(108,99,255,0.2)" stroke="#6c63ff" stroke-width="1.5"/>
+            <text x="100" y="26" text-anchor="middle" fill="#b8b4ff" font-size="7.5" font-family="JetBrains Mono, monospace">API GATEWAY</text>
+            <!-- Arrow down -->
+            <line x1="100" y1="34" x2="100" y2="48" stroke="#6c63ff" stroke-width="1" stroke-dasharray="3"/>
+            <polygon points="100,52 97,46 103,46" fill="#6c63ff"/>
+            <!-- lines to services -->
+            <line x1="100" y1="52" x2="40" y2="70" stroke="#6c63ff" stroke-width="1"/>
+            <line x1="100" y1="52" x2="100" y2="70" stroke="#6c63ff" stroke-width="1"/>
+            <line x1="100" y1="52" x2="160" y2="70" stroke="#6c63ff" stroke-width="1"/>
+
+            <!-- Service 1 -->
+            <rect x="8" y="70" width="64" height="24" rx="5" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+            <text x="40" y="86" text-anchor="middle" fill="#43e97b" font-size="7">User Service</text>
+            <!-- Service 2 -->
+            <rect x="68" y="70" width="64" height="24" rx="5" fill="rgba(108,99,255,0.15)" stroke="#6c63ff" stroke-width="1.5"/>
+            <text x="100" y="86" text-anchor="middle" fill="#b8b4ff" font-size="7">Order Service</text>
+            <!-- Service 3 -->
+            <rect x="128" y="70" width="64" height="24" rx="5" fill="rgba(247,151,30,0.15)" stroke="#f7971e" stroke-width="1.5"/>
+            <text x="160" y="86" text-anchor="middle" fill="#f7971e" font-size="7">Pay Service</text>
+
+            <!-- Own DBs -->
+            <line x1="40" y1="94" x2="40" y2="108" stroke="#43e97b" stroke-width="1"/>
+            <ellipse cx="40" cy="116" rx="22" ry="8" fill="rgba(67,233,123,0.1)" stroke="#43e97b" stroke-width="1"/>
+            <text x="40" y="119" text-anchor="middle" fill="#43e97b" font-size="6">DB</text>
+
+            <line x1="100" y1="94" x2="100" y2="108" stroke="#6c63ff" stroke-width="1"/>
+            <ellipse cx="100" cy="116" rx="22" ry="8" fill="rgba(108,99,255,0.1)" stroke="#6c63ff" stroke-width="1"/>
+            <text x="100" y="119" text-anchor="middle" fill="#b8b4ff" font-size="6">DB</text>
+
+            <line x1="160" y1="94" x2="160" y2="108" stroke="#f7971e" stroke-width="1"/>
+            <ellipse cx="160" cy="116" rx="22" ry="8" fill="rgba(247,151,30,0.1)" stroke="#f7971e" stroke-width="1"/>
+            <text x="160" y="119" text-anchor="middle" fill="#f7971e" font-size="6">DB</text>
+
+            <text x="100" y="148" text-anchor="middle" fill="#6b6b8a" font-size="7">Independent services · Own data · Isolated</text>
+          </svg>
+          <p style="font-size: 0.78rem; color: var(--muted); text-align: center; margin-top: 0.8rem; line-height: 1.5;">Payment service fails? <br>Orders still work!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- When to use -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+      <div class="diagram-container" style="border-color: rgba(255,107,107,0.3);">
+        <h3 style="color: var(--accent2); font-size: 0.9rem; margin-bottom: 1rem;">⚠️ When Monolith Wins</h3>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem;">
+          <li style="font-size: 0.85rem; color: var(--muted);">🚀 Small team (< 5 devs)</li>
+          <li style="font-size: 0.85rem; color: var(--muted);">📦 Simple domain boundaries</li>
+          <li style="font-size: 0.85rem; color: var(--muted);">⏱ Time to market is critical</li>
+          <li style="font-size: 0.85rem; color: var(--muted);">🆕 Early-stage startup</li>
+        </ul>
+      </div>
+      <div class="diagram-container" style="border-color: rgba(67,233,123,0.3);">
+        <h3 style="color: var(--accent3); font-size: 0.9rem; margin-bottom: 1rem;">✅ When Microservices Win</h3>
+        <ul style="list-style: none; display: flex; flex-direction: column; gap: 0.6rem;">
+          <li style="font-size: 0.85rem; color: var(--muted);">📈 Scale individual features</li>
+          <li style="font-size: 0.85rem; color: var(--muted);">🔧 Multiple tech stacks needed</li>
+          <li style="font-size: 0.85rem; color: var(--muted);">🏢 Multiple teams working independently</li>
+          <li style="font-size: 0.85rem; color: var(--muted);">🌍 High availability requirements</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 2.5rem;">
+      <button class="btn btn-primary" onclick="showSection('patterns', document.querySelectorAll('.nav-pills button')[2])">Explore Patterns →</button>
+    </div>
+  </div>
+</section>
+
+<!-- PATTERNS -->
+<section id="patterns">
+  <div class="page-header">
+    <div class="label">// Chapter 02</div>
+    <h2>Design Patterns</h2>
+    <p>Six essential patterns every microservices architect needs to know. Click any card to dive deep.</p>
+  </div>
+
+  <div class="content-wrap">
+    <div class="patterns-grid">
+      <div class="pattern-card p-api-gw" onclick="openModal('api-gw')">
+        <div class="pattern-icon">🚪</div>
+        <h3>API Gateway</h3>
+        <p>The single front door to all your services. Routes requests, handles auth, rate limiting and more.</p>
+        <span class="pattern-badge" style="background: rgba(108,99,255,0.15); color: var(--highlight);">Routing</span>
+      </div>
+
+      <div class="pattern-card p-event" onclick="openModal('event')">
+        <div class="pattern-icon">📨</div>
+        <h3>Event-Driven</h3>
+        <p>Services communicate by publishing and subscribing to events. Completely decoupled!</p>
+        <span class="pattern-badge" style="background: rgba(67,233,123,0.15); color: var(--accent3);">Async</span>
+      </div>
+
+      <div class="pattern-card p-saga" onclick="openModal('saga')">
+        <div class="pattern-icon">🧩</div>
+        <h3>Saga Pattern</h3>
+        <p>Manage distributed transactions across services with choreography or orchestration.</p>
+        <span class="pattern-badge" style="background: rgba(255,107,107,0.15); color: var(--accent2);">Transactions</span>
+      </div>
+
+      <div class="pattern-card p-circuit" onclick="openModal('circuit')">
+        <div class="pattern-icon">⚡</div>
+        <h3>Circuit Breaker</h3>
+        <p>Prevent cascading failures by stopping calls to a service that's struggling.</p>
+        <span class="pattern-badge" style="background: rgba(247,151,30,0.15); color: var(--accent4);">Resilience</span>
+      </div>
+
+      <div class="pattern-card p-cqrs" onclick="openModal('cqrs')">
+        <div class="pattern-icon">📖</div>
+        <h3>CQRS</h3>
+        <p>Separate read and write models for better performance and scalability.</p>
+        <span class="pattern-badge" style="background: rgba(184,180,255,0.15); color: var(--highlight);">Performance</span>
+      </div>
+
+      <div class="pattern-card p-sidecar" onclick="openModal('sidecar')">
+        <div class="pattern-icon">🏍️</div>
+        <h3>Sidecar Pattern</h3>
+        <p>Attach helper containers alongside each service for logging, monitoring, and proxying.</p>
+        <span class="pattern-badge" style="background: rgba(255,107,107,0.15); color: var(--accent2);">Infrastructure</span>
+      </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+      <button class="btn btn-primary" onclick="showSection('quiz', document.querySelectorAll('.nav-pills button')[3])">Test Your Knowledge →</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="page-header">
+    <div class="label">// Chapter 03</div>
+    <h2>Knowledge Check</h2>
+    <p>8 questions to solidify your understanding. No stakes, just learning.</p>
+  </div>
+
+  <div class="content-wrap">
+    <div class="quiz-card" id="quizContainer">
+      <div class="quiz-progress" id="quizProgress"></div>
+      <div class="quiz-question" id="quizQuestion"></div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="btn btn-primary" id="quizNext" onclick="nextQuestion()" style="display:none">Next Question →</button>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// --- NAVIGATION ---
+function showSection(id, btn) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-pills button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'quiz') initQuiz();
+}
+
+// --- MODAL DATA ---
+const patterns = {
+  'api-gw': {
+    title: '🚪 API Gateway',
+    subtitle: 'The single entry point to your microservices ecosystem',
+    color: '#6c63ff',
+    diagram: `
+      <svg viewBox="0 0 500 220" style="width:100%">
+        <!-- Client -->
+        <rect x="10" y="85" width="80" height="50" rx="8" fill="rgba(108,99,255,0.15)" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="50" y="107" text-anchor="middle" fill="#b8b4ff" font-size="9" font-family="JetBrains Mono">CLIENT</text>
+        <text x="50" y="122" text-anchor="middle" fill="#6b6b8a" font-size="8">Web/Mobile</text>
+
+        <!-- Arrow to Gateway -->
+        <line x1="90" y1="110" x2="130" y2="110" stroke="#6c63ff" stroke-width="2" stroke-dasharray="6,3" class="flow-arrow"/>
+        <polygon points="132,110 126,106 126,114" fill="#6c63ff"/>
+
+        <!-- Gateway -->
+        <rect x="132" y="75" width="110" height="70" rx="8" fill="rgba(108,99,255,0.25)" stroke="#6c63ff" stroke-width="2"/>
+        <text x="187" y="98" text-anchor="middle" fill="#b8b4ff" font-size="9" font-family="JetBrains Mono">API GATEWAY</text>
+        <text x="187" y="113" text-anchor="middle" fill="#6b6b8a" font-size="7">Auth · Rate Limit</text>
+        <text x="187" y="126" text-anchor="middle" fill="#6b6b8a" font-size="7">Load Balance · Route</text>
+
+        <!-- Arrows to services -->
+        <line x1="242" y1="90" x2="310" y2="55" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="312,54 306,56 308,62" fill="#43e97b"/>
+        <line x1="242" y1="110" x2="310" y2="110" stroke="#b8b4ff" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="312,110 306,106 306,114" fill="#b8b4ff"/>
+        <line x1="242" y1="130" x2="310" y2="165" stroke="#f7971e" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="312,166 306,162 309,156" fill="#f7971e"/>
+
+        <!-- Services -->
+        <rect x="312" y="35" width="90" height="40" rx="6" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="357" y="52" text-anchor="middle" fill="#43e97b" font-size="8" font-family="JetBrains Mono">USER SERVICE</text>
+        <text x="357" y="66" text-anchor="middle" fill="#6b6b8a" font-size="7">:3001</text>
+
+        <rect x="312" y="90" width="90" height="40" rx="6" fill="rgba(184,180,255,0.15)" stroke="#b8b4ff" stroke-width="1.5"/>
+        <text x="357" y="107" text-anchor="middle" fill="#b8b4ff" font-size="8" font-family="JetBrains Mono">ORDER SERVICE</text>
+        <text x="357" y="121" text-anchor="middle" fill="#6b6b8a" font-size="7">:3002</text>
+
+        <rect x="312" y="145" width="90" height="40" rx="6" fill="rgba(247,151,30,0.15)" stroke="#f7971e" stroke-width="1.5"/>
+        <text x="357" y="162" text-anchor="middle" fill="#f7971e" font-size="8" font-family="JetBrains Mono">PAY SERVICE</text>
+        <text x="357" y="176" text-anchor="middle" fill="#6b6b8a" font-size="7">:3003</text>
+
+        <text x="250" y="205" text-anchor="middle" fill="#6b6b8a" font-size="8" font-family="JetBrains Mono">Client sees 1 URL — Gateway handles routing internally</text>
+      </svg>`,
+    realWorld: `Think of a hotel concierge. When you walk in, the concierge is your single point of contact. They route you to the right department — housekeeping, room service, billing. You don't wander the hotel finding every department yourself. Netflix, Amazon, and Uber all use API Gateways to unify hundreds of internal services.`,
+    pros: ['Single entry point simplifies clients', 'Central auth & rate limiting', 'Easy to monitor all traffic', 'Can transform requests/responses'],
+    cons: ['Can become a bottleneck', 'Single point of failure risk', 'Adds network latency', 'Must be highly available']
+  },
+  'event': {
+    title: '📨 Event-Driven Architecture',
+    subtitle: 'Services communicate via events — completely decoupled',
+    color: '#43e97b',
+    diagram: `
+      <svg viewBox="0 0 500 220" style="width:100%">
+        <!-- Order Service Publisher -->
+        <rect x="10" y="85" width="100" height="50" rx="8" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="60" y="105" text-anchor="middle" fill="#43e97b" font-size="8" font-family="JetBrains Mono">ORDER SERVICE</text>
+        <text x="60" y="120" text-anchor="middle" fill="#6b6b8a" font-size="7">PUBLISHER</text>
+
+        <!-- Arrow to broker -->
+        <line x1="110" y1="110" x2="175" y2="110" stroke="#43e97b" stroke-width="2" stroke-dasharray="5,3" class="flow-arrow"/>
+        <polygon points="177,110 171,106 171,114" fill="#43e97b"/>
+        <text x="143" y="104" text-anchor="middle" fill="#43e97b" font-size="7">order.created</text>
+
+        <!-- Message Broker -->
+        <rect x="177" y="75" width="120" height="70" rx="8" fill="rgba(247,151,30,0.15)" stroke="#f7971e" stroke-width="2"/>
+        <text x="237" y="98" text-anchor="middle" fill="#f7971e" font-size="9" font-family="JetBrains Mono">MESSAGE BROKER</text>
+        <text x="237" y="113" text-anchor="middle" fill="#6b6b8a" font-size="7">Kafka · RabbitMQ</text>
+        <text x="237" y="126" text-anchor="middle" fill="#6b6b8a" font-size="7">Topic: order-events</text>
+
+        <!-- Arrows to subscribers -->
+        <line x1="297" y1="90" x2="360" y2="55" stroke="#b8b4ff" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <line x1="297" y1="110" x2="360" y2="110" stroke="#b8b4ff" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <line x1="297" y1="130" x2="360" y2="165" stroke="#b8b4ff" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+
+        <!-- Subscribers -->
+        <rect x="360" y="35" width="110" height="35" rx="6" fill="rgba(184,180,255,0.1)" stroke="#b8b4ff" stroke-width="1.5"/>
+        <text x="415" y="50" text-anchor="middle" fill="#b8b4ff" font-size="8" font-family="JetBrains Mono">EMAIL SERVICE</text>
+        <text x="415" y="62" text-anchor="middle" fill="#6b6b8a" font-size="7">Sends confirmation</text>
+
+        <rect x="360" y="92" width="110" height="35" rx="6" fill="rgba(184,180,255,0.1)" stroke="#b8b4ff" stroke-width="1.5"/>
+        <text x="415" y="107" text-anchor="middle" fill="#b8b4ff" font-size="8" font-family="JetBrains Mono">INVENTORY SVC</text>
+        <text x="415" y="119" text-anchor="middle" fill="#6b6b8a" font-size="7">Reduces stock</text>
+
+        <rect x="360" y="147" width="110" height="35" rx="6" fill="rgba(184,180,255,0.1)" stroke="#b8b4ff" stroke-width="1.5"/>
+        <text x="415" y="162" text-anchor="middle" fill="#b8b4ff" font-size="8" font-family="JetBrains Mono">ANALYTICS SVC</text>
+        <text x="415" y="174" text-anchor="middle" fill="#6b6b8a" font-size="7">Logs the sale</text>
+
+        <text x="250" y="205" text-anchor="middle" fill="#6b6b8a" font-size="8" font-family="JetBrains Mono">Order Service doesn't know who listens — zero coupling!</text>
+      </svg>`,
+    realWorld: `Think of a newspaper. The newspaper (publisher) prints news without knowing who reads it. Millions of subscribers (services) read the same paper independently. When you place an Uber order, one event triggers: the driver app, payment service, notification service, and analytics — all simultaneously, without Uber's order service calling each one.`,
+    pros: ['Extremely decoupled services', 'Add new consumers without changing publisher', 'Natural audit trail', 'Handles traffic spikes gracefully'],
+    cons: ['Harder to trace request flow', 'Eventual consistency challenges', 'Message ordering can be tricky', 'Debugging is more complex']
+  },
+  'saga': {
+    title: '🧩 Saga Pattern',
+    subtitle: 'Managing distributed transactions without a global lock',
+    color: '#ff6b6b',
+    diagram: `
+      <svg viewBox="0 0 500 240" style="width:100%">
+        <!-- Step labels -->
+        <text x="250" y="20" text-anchor="middle" fill="#ff6b6b" font-size="9" font-family="JetBrains Mono">CHOREOGRAPHY SAGA — E-COMMERCE ORDER FLOW</text>
+
+        <!-- Step boxes -->
+        <rect x="10" y="35" width="85" height="45" rx="6" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="52" y="56" text-anchor="middle" fill="#43e97b" font-size="8" font-family="JetBrains Mono">ORDER SVC</text>
+        <text x="52" y="70" text-anchor="middle" fill="#6b6b8a" font-size="7">Create Order</text>
+
+        <line x1="95" y1="57" x2="125" y2="57" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="127,57 121,53 121,61" fill="#43e97b"/>
+
+        <rect x="127" y="35" width="85" height="45" rx="6" fill="rgba(108,99,255,0.15)" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="169" y="56" text-anchor="middle" fill="#b8b4ff" font-size="8" font-family="JetBrains Mono">PAYMENT SVC</text>
+        <text x="169" y="70" text-anchor="middle" fill="#6b6b8a" font-size="7">Reserve Funds</text>
+
+        <line x1="212" y1="57" x2="242" y2="57" stroke="#6c63ff" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="244,57 238,53 238,61" fill="#6c63ff"/>
+
+        <rect x="244" y="35" width="85" height="45" rx="6" fill="rgba(184,180,255,0.15)" stroke="#b8b4ff" stroke-width="1.5"/>
+        <text x="286" y="56" text-anchor="middle" fill="#b8b4ff" font-size="8" font-family="JetBrains Mono">INVENTORY</text>
+        <text x="286" y="70" text-anchor="middle" fill="#6b6b8a" font-size="7">Reserve Items</text>
+
+        <line x1="329" y1="57" x2="359" y2="57" stroke="#b8b4ff" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="361,57 355,53 355,61" fill="#b8b4ff"/>
+
+        <rect x="361" y="35" width="85" height="45" rx="6" fill="rgba(247,151,30,0.15)" stroke="#f7971e" stroke-width="1.5"/>
+        <text x="403" y="56" text-anchor="middle" fill="#f7971e" font-size="8" font-family="JetBrains Mono">SHIPPING SVC</text>
+        <text x="403" y="70" text-anchor="middle" fill="#6b6b8a" font-size="7">Schedule Ship</text>
+
+        <!-- SUCCESS label -->
+        <text x="250" y="105" text-anchor="middle" fill="#43e97b" font-size="8" font-family="JetBrains Mono">✓ HAPPY PATH — Everything succeeds</text>
+
+        <!-- Divider -->
+        <line x1="20" y1="115" x2="480" y2="115" stroke="#2a2a3e" stroke-width="1"/>
+
+        <!-- FAILURE SCENARIO -->
+        <text x="250" y="132" text-anchor="middle" fill="#ff6b6b" font-size="9" font-family="JetBrains Mono">COMPENSATING TRANSACTIONS (ROLLBACK)</text>
+
+        <rect x="10" y="145" width="85" height="45" rx="6" fill="rgba(67,233,123,0.1)" stroke="#43e97b" stroke-width="1" stroke-dasharray="4"/>
+        <text x="52" y="166" text-anchor="middle" fill="#6b6b8a" font-size="7">Cancel Order</text>
+        <text x="52" y="180" text-anchor="middle" fill="#43e97b" font-size="7">↩ Compensate</text>
+
+        <line x1="95" y1="167" x2="125" y2="167" stroke="#ff6b6b" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+
+        <rect x="127" y="145" width="85" height="45" rx="6" fill="rgba(108,99,255,0.1)" stroke="#6c63ff" stroke-width="1" stroke-dasharray="4"/>
+        <text x="169" y="166" text-anchor="middle" fill="#6b6b8a" font-size="7">Refund Funds</text>
+        <text x="169" y="180" text-anchor="middle" fill="#b8b4ff" font-size="7">↩ Compensate</text>
+
+        <line x1="212" y1="167" x2="242" y2="167" stroke="#ff6b6b" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+
+        <rect x="244" y="145" width="85" height="45" rx="6" fill="rgba(255,107,107,0.2)" stroke="#ff6b6b" stroke-width="2"/>
+        <text x="286" y="166" text-anchor="middle" fill="#ff6b6b" font-size="8" font-family="JetBrains Mono">FAILURE!</text>
+        <text x="286" y="180" text-anchor="middle" fill="#ff6b6b" font-size="7">Out of Stock!</text>
+
+        <text x="403" y="175" text-anchor="middle" fill="#6b6b8a" font-size="8">Not reached</text>
+
+        <text x="250" y="215" text-anchor="middle" fill="#6b6b8a" font-size="8" font-family="JetBrains Mono">Each step publishes events. Failure triggers reverse compensation chain.</text>
+      </svg>`,
+    realWorld: `Booking a travel package: You book a flight, hotel, and car rental. If the hotel is unavailable after you booked the flight, the saga cancels your flight automatically. Each service either commits or "compensates" (undoes) its action. Amazon uses sagas extensively for their order management.`,
+    pros: ['No distributed locking needed', 'Each step is reversible', 'Works across service boundaries', 'Good for long-running workflows'],
+    cons: ['Complex to implement', 'Hard to debug failures', 'Compensation logic can be tricky', 'Temporary inconsistency is visible']
+  },
+  'circuit': {
+    title: '⚡ Circuit Breaker',
+    subtitle: 'Stop the cascade — protect your system when things go wrong',
+    color: '#f7971e',
+    diagram: `
+      <svg viewBox="0 0 500 220" style="width:100%">
+        <!-- States diagram -->
+        <!-- CLOSED state -->
+        <rect x="20" y="80" width="120" height="60" rx="8" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="2"/>
+        <text x="80" y="103" text-anchor="middle" fill="#43e97b" font-size="10" font-family="JetBrains Mono">CLOSED</text>
+        <text x="80" y="118" text-anchor="middle" fill="#6b6b8a" font-size="7">Normal operation</text>
+        <text x="80" y="130" text-anchor="middle" fill="#6b6b8a" font-size="7">Requests flow through</text>
+
+        <!-- Arrow to OPEN -->
+        <line x1="140" y1="95" x2="215" y2="75" stroke="#ff6b6b" stroke-width="1.5" stroke-dasharray="4"/>
+        <polygon points="217,74 211,70 212,78" fill="#ff6b6b"/>
+        <text x="178" y="77" text-anchor="middle" fill="#ff6b6b" font-size="7">Failures exceed</text>
+        <text x="178" y="87" text-anchor="middle" fill="#ff6b6b" font-size="7">threshold</text>
+
+        <!-- OPEN state -->
+        <rect x="215" y="40" width="120" height="60" rx="8" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="2"/>
+        <text x="275" y="63" text-anchor="middle" fill="#ff6b6b" font-size="10" font-family="JetBrains Mono">OPEN</text>
+        <text x="275" y="78" text-anchor="middle" fill="#6b6b8a" font-size="7">All requests blocked</text>
+        <text x="275" y="90" text-anchor="middle" fill="#6b6b8a" font-size="7">Returns error immediately</text>
+
+        <!-- Arrow to HALF-OPEN -->
+        <line x1="335" y1="70" x2="400" y2="70" stroke="#f7971e" stroke-width="1.5" stroke-dasharray="4"/>
+        <polygon points="402,70 396,66 396,74" fill="#f7971e"/>
+        <text x="368" y="64" text-anchor="middle" fill="#f7971e" font-size="7">Timeout expires</text>
+
+        <!-- HALF-OPEN state -->
+        <rect x="400" y="40" width="90" height="60" rx="8" fill="rgba(247,151,30,0.15)" stroke="#f7971e" stroke-width="2"/>
+        <text x="445" y="60" text-anchor="middle" fill="#f7971e" font-size="8" font-family="JetBrains Mono">HALF</text>
+        <text x="445" y="73" text-anchor="middle" fill="#f7971e" font-size="8" font-family="JetBrains Mono">OPEN</text>
+        <text x="445" y="90" text-anchor="middle" fill="#6b6b8a" font-size="7">Trial requests</text>
+
+        <!-- Arrow back to CLOSED -->
+        <line x1="445" y1="100" x2="445" y2="160" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="4"/>
+        <line x1="445" y1="160" x2="80" y2="160" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="4"/>
+        <line x1="80" y1="160" x2="80" y2="140" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="4"/>
+        <polygon points="80,138 76,144 84,144" fill="#43e97b"/>
+        <text x="263" y="175" text-anchor="middle" fill="#43e97b" font-size="7" font-family="JetBrains Mono">Success → back to CLOSED</text>
+
+        <!-- Arrow back to OPEN from HALF-OPEN -->
+        <line x1="400" y1="62" x2="340" y2="62" stroke="#ff6b6b" stroke-width="1.5" stroke-dasharray="4"/>
+        <polygon points="338,62 344,58 344,66" fill="#ff6b6b"/>
+        <text x="370" y="56" text-anchor="middle" fill="#ff6b6b" font-size="7">Still failing → OPEN</text>
+
+        <text x="250" y="205" text-anchor="middle" fill="#6b6b8a" font-size="8" font-family="JetBrains Mono">Prevents cascading failures across the entire system</text>
+      </svg>`,
+    realWorld: `Like an electrical circuit breaker in your home. When there's a power surge, it "trips" and cuts power to prevent fire. Once the problem is fixed, you reset it. Netflix's Hystrix library made this famous — when a downstream service is slow, the circuit opens and returns a fallback response instantly instead of waiting and cascading failures.`,
+    pros: ['Prevents cascading failures', 'Fast failure (no waiting)', 'Automatic recovery testing', 'Provides fallback responses'],
+    cons: ['Complex to configure thresholds', 'Risk of false positives', 'State must be tracked per service', 'Needs monitoring to tune']
+  },
+  'cqrs': {
+    title: '📖 CQRS',
+    subtitle: 'Command Query Responsibility Segregation — separate reads from writes',
+    color: '#b8b4ff',
+    diagram: `
+      <svg viewBox="0 0 500 200" style="width:100%">
+        <!-- Client -->
+        <rect x="195" y="10" width="110" height="40" rx="6" fill="rgba(108,99,255,0.15)" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="250" y="30" text-anchor="middle" fill="#b8b4ff" font-size="9" font-family="JetBrains Mono">APPLICATION</text>
+        <text x="250" y="44" text-anchor="middle" fill="#6b6b8a" font-size="7">Issues Commands &amp; Queries</text>
+
+        <!-- Arrows down -->
+        <line x1="220" y1="50" x2="130" y2="80" stroke="#ff6b6b" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="130,82 126,75 134,76" fill="#ff6b6b"/>
+        <text x="160" y="72" text-anchor="middle" fill="#ff6b6b" font-size="7">COMMANDS</text>
+        <text x="160" y="82" text-anchor="middle" fill="#ff6b6b" font-size="7">(write)</text>
+
+        <line x1="280" y1="50" x2="370" y2="80" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="4,2" class="flow-arrow"/>
+        <polygon points="370,82 364,76 372,75" fill="#43e97b"/>
+        <text x="340" y="72" text-anchor="middle" fill="#43e97b" font-size="7">QUERIES</text>
+        <text x="340" y="82" text-anchor="middle" fill="#43e97b" font-size="7">(read)</text>
+
+        <!-- Write side -->
+        <rect x="30" y="82" width="130" height="50" rx="6" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1.5"/>
+        <text x="95" y="103" text-anchor="middle" fill="#ff6b6b" font-size="9" font-family="JetBrains Mono">COMMAND SIDE</text>
+        <text x="95" y="118" text-anchor="middle" fill="#6b6b8a" font-size="7">Create · Update · Delete</text>
+
+        <!-- Write DB -->
+        <line x1="95" y1="132" x2="95" y2="148" stroke="#ff6b6b" stroke-width="1"/>
+        <ellipse cx="95" cy="158" rx="45" ry="14" fill="rgba(255,107,107,0.15)" stroke="#ff6b6b" stroke-width="1.5"/>
+        <text x="95" y="162" text-anchor="middle" fill="#ff6b6b" font-size="7">WRITE DB</text>
+        <text x="95" y="175" text-anchor="middle" fill="#6b6b8a" font-size="7">Normalized</text>
+
+        <!-- Read side -->
+        <rect x="340" y="82" width="130" height="50" rx="6" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="405" y="103" text-anchor="middle" fill="#43e97b" font-size="9" font-family="JetBrains Mono">QUERY SIDE</text>
+        <text x="405" y="118" text-anchor="middle" fill="#6b6b8a" font-size="7">Read · Search · Filter</text>
+
+        <!-- Read DB -->
+        <line x1="405" y1="132" x2="405" y2="148" stroke="#43e97b" stroke-width="1"/>
+        <ellipse cx="405" cy="158" rx="45" ry="14" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="405" y="162" text-anchor="middle" fill="#43e97b" font-size="7">READ DB</text>
+        <text x="405" y="175" text-anchor="middle" fill="#6b6b8a" font-size="7">Denormalized/Cached</text>
+
+        <!-- Sync arrow -->
+        <line x1="140" y1="158" x2="250" y2="158" stroke="#6b6b8a" stroke-width="1" stroke-dasharray="3"/>
+        <polygon points="252,158 246,154 246,162" fill="#6b6b8a"/>
+        <text x="195" y="152" text-anchor="middle" fill="#6b6b8a" font-size="7">Sync via events</text>
+        <line x1="360" y1="158" x2="260" y2="158" stroke="#6b6b8a" stroke-width="1" stroke-dasharray="3"/>
+      </svg>`,
+    realWorld: `Imagine a library. When a librarian adds a new book (command), it goes through cataloging. When you search for books (query), you use a pre-built search index optimized for fast reading — not the raw catalog. Twitter separates writing tweets (commands) from reading your timeline (queries) to handle billions of reads vs. millions of writes efficiently.`,
+    pros: ['Read and write scaled independently', 'Optimized data models per use case', 'Better performance at scale', 'Clear separation of concerns'],
+    cons: ['Eventual consistency between models', 'More complex codebase', 'Synchronization must be handled', 'Overkill for simple apps']
+  },
+  'sidecar': {
+    title: '🏍️ Sidecar Pattern',
+    subtitle: 'Offload cross-cutting concerns to a companion container',
+    color: '#ff9a9e',
+    diagram: `
+      <svg viewBox="0 0 500 220" style="width:100%">
+        <!-- Pod 1 -->
+        <rect x="15" y="30" width="200" height="150" rx="10" fill="rgba(108,99,255,0.05)" stroke="#2a2a3e" stroke-width="2" stroke-dasharray="6"/>
+        <text x="115" y="50" text-anchor="middle" fill="#6b6b8a" font-size="8" font-family="JetBrains Mono">POD / INSTANCE</text>
+
+        <rect x="25" y="58" width="85" height="50" rx="6" fill="rgba(108,99,255,0.2)" stroke="#6c63ff" stroke-width="1.5"/>
+        <text x="67" y="80" text-anchor="middle" fill="#b8b4ff" font-size="8" font-family="JetBrains Mono">MAIN APP</text>
+        <text x="67" y="95" text-anchor="middle" fill="#6b6b8a" font-size="7">Business Logic</text>
+
+        <line x1="110" y1="83" x2="130" y2="83" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="3"/>
+        <polygon points="132,83 126,79 126,87" fill="#43e97b"/>
+
+        <rect x="130" y="58" width="75" height="50" rx="6" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="167" y="78" text-anchor="middle" fill="#43e97b" font-size="7" font-family="JetBrains Mono">SIDECAR</text>
+        <text x="167" y="91" text-anchor="middle" fill="#6b6b8a" font-size="6">Logging</text>
+        <text x="167" y="101" text-anchor="middle" fill="#6b6b8a" font-size="6">Metrics</text>
+
+        <!-- Labels -->
+        <text x="67" y="125" text-anchor="middle" fill="#6b6b8a" font-size="6">Order Service</text>
+        <text x="167" y="125" text-anchor="middle" fill="#6b6b8a" font-size="6">Envoy Proxy</text>
+
+        <!-- Pod 2 -->
+        <rect x="285" y="30" width="200" height="150" rx="10" fill="rgba(108,99,255,0.05)" stroke="#2a2a3e" stroke-width="2" stroke-dasharray="6"/>
+        <text x="385" y="50" text-anchor="middle" fill="#6b6b8a" font-size="8" font-family="JetBrains Mono">POD / INSTANCE</text>
+
+        <rect x="295" y="58" width="85" height="50" rx="6" fill="rgba(247,151,30,0.2)" stroke="#f7971e" stroke-width="1.5"/>
+        <text x="337" y="80" text-anchor="middle" fill="#f7971e" font-size="8" font-family="JetBrains Mono">MAIN APP</text>
+        <text x="337" y="95" text-anchor="middle" fill="#6b6b8a" font-size="7">Business Logic</text>
+
+        <line x1="380" y1="83" x2="400" y2="83" stroke="#43e97b" stroke-width="1.5" stroke-dasharray="3"/>
+        <polygon points="402,83 396,79 396,87" fill="#43e97b"/>
+
+        <rect x="400" y="58" width="75" height="50" rx="6" fill="rgba(67,233,123,0.15)" stroke="#43e97b" stroke-width="1.5"/>
+        <text x="437" y="78" text-anchor="middle" fill="#43e97b" font-size="7" font-family="JetBrains Mono">SIDECAR</text>
+        <text x="437" y="91" text-anchor="middle" fill="#6b6b8a" font-size="6">Logging</text>
+        <text x="437" y="101" text-anchor="middle" fill="#6b6b8a" font-size="6">Metrics</text>
+
+        <text x="337" y="125" text-anchor="middle" fill="#6b6b8a" font-size="6">Payment Service</text>
+        <text x="437" y="125" text-anchor="middle" fill="#6b6b8a" font-size="6">Envoy Proxy</text>
+
+        <!-- Central collector -->
+        <rect x="170" y="195" width="160" height="20" rx="4" fill="rgba(67,233,123,0.1)" stroke="#43e97b" stroke-width="1"/>
+        <text x="250" y="209" text-anchor="middle" fill="#43e97b" font-size="7" font-family="JetBrains Mono">Centralized Logging &amp; Metrics</text>
+        <line x1="167" y1="108" x2="167" y2="200" stroke="#43e97b" stroke-width="1" stroke-dasharray="3"/>
+        <line x1="167" y1="200" x2="170" y2="205" stroke="#43e97b" stroke-width="1"/>
+        <line x1="437" y1="108" x2="437" y2="200" stroke="#43e97b" stroke-width="1" stroke-dasharray="3"/>
+        <line x1="437" y1="200" x2="330" y2="205" stroke="#43e97b" stroke-width="1"/>
+      </svg>`,
+    realWorld: `Like a motorcycle with a sidecar. The main bike (your app) handles the important work. The sidecar carries extra stuff — luggage, a passenger. In Kubernetes, each pod gets a sidecar container (like Envoy or Istio) that handles TLS, retries, logging, and metrics — without touching your app's code. Spotify uses this in their infrastructure extensively.`,
+    pros: ['Cross-cutting concerns isolated', 'Language-agnostic (any tech stack)', 'Consistent observability', 'Update sidecar without changing app'],
+    cons: ['Extra resource overhead per pod', 'Added latency for local comms', 'More containers to manage', 'Complex service mesh setup']
+  }
+};
+
+function openModal(key) {
+  const p = patterns[key];
+  document.getElementById('modalBody').innerHTML = `
+    <h2 style="color: ${p.color}">${p.title}</h2>
+    <p class="subtitle">${p.subtitle}</p>
+    <div class="modal-diagram">${p.diagram}</div>
+    <div class="real-world">
+      <strong>🌍 Real World Analogy</strong>
+      <p>${p.realWorld}</p>
+    </div>
+    <div class="pros-cons">
+      <div class="pros">
+        <h4>✅ Pros</h4>
+        <ul>${p.pros.map(i => `<li>${i}</li>`).join('')}</ul>
+      </div>
+      <div class="cons">
+        <h4>⚠️ Cons</h4>
+        <ul>${p.cons.map(i => `<li>${i}</li>`).join('')}</ul>
+      </div>
+    </div>
+  `;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (e && e.target !== document.getElementById('modalOverlay')) return;
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// --- QUIZ ---
+const questions = [
+  {
+    q: "Your e-commerce app works fine for 5 engineers. The CEO wants to scale to 10M users. What should you start with?",
+    options: ["Immediately split into 50 microservices", "Keep the monolith, optimize it first", "Rewrite in a new programming language", "Add more servers to the monolith"],
+    correct: 1,
+    feedback: "✓ Correct! Start with a monolith and optimize. Premature microservices add complexity without benefit. Even Amazon started as a monolith!"
+  },
+  {
+    q: "When you place an Uber order, email confirmation, driver notification, and billing happen simultaneously. Which pattern enables this?",
+    options: ["API Gateway", "Circuit Breaker", "Event-Driven Architecture", "Sidecar Pattern"],
+    correct: 2,
+    feedback: "✓ Event-Driven! One 'order.created' event is published, and multiple services subscribe and react independently — no tight coupling."
+  },
+  {
+    q: "Your payment service is slow and causing your entire order service to freeze waiting for it. Which pattern saves you?",
+    options: ["Saga Pattern", "Circuit Breaker", "CQRS", "API Gateway"],
+    correct: 1,
+    feedback: "✓ Circuit Breaker! It detects the slow payment service and 'trips', immediately returning an error instead of waiting. This prevents cascading failures."
+  },
+  {
+    q: "Your app has 10 backend services. Your mobile app has to call all 10 separately. What solves this?",
+    options: ["Event Bus", "Service Mesh", "API Gateway", "Message Queue"],
+    correct: 2,
+    feedback: "✓ API Gateway! It's the single front door. Your mobile app calls one URL, and the gateway routes internally to all 10 services."
+  },
+  {
+    q: "Twitter serves 500M timeline reads/day but only 50M tweets/day. What pattern optimizes this mismatch?",
+    options: ["Sidecar Pattern", "Saga Pattern", "CQRS", "API Gateway"],
+    correct: 2,
+    feedback: "✓ CQRS! Separate your write path (tweets) from your read path (timelines). Each can be optimized and scaled independently — reads get a pre-computed cache."
+  },
+  {
+    q: "An online booking saga: flight booked ✓, hotel booked ✓, car rental FAILS. What happens to the flight?",
+    options: ["Nothing — it stays booked", "A compensating transaction cancels it", "The user gets charged for just the flight", "The system retries 3 times then gives up"],
+    correct: 1,
+    feedback: "✓ Compensating transaction! The saga rolls back by canceling the flight and hotel bookings automatically. Each step can undo itself."
+  },
+  {
+    q: "Your DevOps team wants logging and TLS for ALL services without modifying each service's code. Best approach?",
+    options: ["Add logging code to every service", "Use the Sidecar Pattern", "Build a centralized logging service each app calls", "Put all apps in one container"],
+    correct: 1,
+    feedback: "✓ Sidecar Pattern! Attach a sidecar container (like Envoy) to each pod. It handles logging, TLS, and metrics transparently — no app code changes needed."
+  },
+  {
+    q: "In Event-Driven Architecture, what is the role of a 'Message Broker' like Kafka or RabbitMQ?",
+    options: ["It's the API Gateway for microservices", "It stores and routes events between publishers and subscribers", "It manages database transactions", "It handles user authentication"],
+    correct: 1,
+    feedback: "✓ The Message Broker! It acts as the middleman — publishers push events to it, subscribers consume from it. It decouples services completely."
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let answered = false;
+
+function initQuiz() {
+  currentQ = 0;
+  score = 0;
+  answered = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  if (currentQ >= questions.length) {
+    showResult();
+    return;
+  }
+
+  const q = questions[currentQ];
+  const progress = document.getElementById('quizProgress');
+  progress.innerHTML = questions.map((_, i) =>
+    `<div class="quiz-dot ${i < currentQ ? 'done' : i === currentQ ? 'current' : ''}"></div>`
+  ).join('');
+
+  document.getElementById('quizQuestion').textContent = `Q${currentQ + 1}. ${q.q}`;
+  document.getElementById('quizOptions').innerHTML = q.options.map((opt, i) =>
+    `<button class="quiz-option" onclick="selectAnswer(${i})">${opt}</button>`
+  ).join('');
+  document.getElementById('quizFeedback').className = 'quiz-feedback';
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('quizNext').style.display = 'none';
+  answered = false;
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[currentQ];
+  const options = document.querySelectorAll('.quiz-option');
+  const feedback = document.getElementById('quizFeedback');
+
+  options.forEach((opt, i) => {
+    opt.style.pointerEvents = 'none';
+    if (i === q.correct) opt.classList.add('correct');
+    else if (i === idx) opt.classList.add('wrong');
+  });
+
+  const isCorrect = idx === q.correct;
+  if (isCorrect) score++;
+
+  feedback.textContent = isCorrect ? q.feedback : `✗ Not quite. ${q.feedback}`;
+  feedback.className = `quiz-feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+  document.getElementById('quizNext').style.display = 'block';
+  document.getElementById('quizNext').textContent = currentQ < questions.length - 1 ? 'Next Question →' : 'See Results →';
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+}
+
+function showResult() {
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = score === questions.length ? "🏆 Perfect! You're a microservices architect!" :
+            score >= 6 ? "🎉 Excellent! Strong understanding of patterns." :
+            score >= 4 ? "👍 Good start! Review the patterns section." :
+            "📚 Keep learning — review each pattern with examples.";
+
+  document.getElementById('quizContainer').innerHTML = `
+    <div class="score-display">
+      <div class="big-score">${score}/${questions.length}</div>
+      <div style="font-size: 1.5rem; font-weight: 700; margin-bottom: 0.5rem;">${pct}%</div>
+      <p style="margin-bottom: 2rem;">${msg}</p>
+      <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <button class="btn btn-primary" onclick="initQuiz();document.getElementById('quizContainer').innerHTML='';initQuiz()">Retry Quiz</button>
+        <button class="btn btn-ghost" onclick="showSection('patterns', document.querySelectorAll('.nav-pills button')[2])">Review Patterns</button>
+      </div>
+    </div>
+  `;
+}
+
+// init
+initQuiz();
+</script>
+</body>
+</html>
